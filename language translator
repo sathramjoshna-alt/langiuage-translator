@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Language Translation Tool</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#f0f2f5;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+
+    .container{
+      background:#fff;
+      width:450px;
+      padding:25px;
+      border-radius:12px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    h1{
+      text-align:center;
+      margin-bottom:20px;
+      color:#333;
+    }
+
+    textarea{
+      width:100%;
+      height:120px;
+      padding:10px;
+      border:1px solid #ccc;
+      border-radius:8px;
+      resize:none;
+      font-size:16px;
+      margin-bottom:15px;
+    }
+
+    .language-select{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:15px;
+    }
+
+    select{
+      width:100%;
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      font-size:15px;
+    }
+
+    button{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:8px;
+      background:#007bff;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      margin-bottom:10px;
+    }
+
+    button:hover{
+      background:#0056b3;
+    }
+
+    .output-box{
+      background:#f7f7f7;
+      padding:12px;
+      border-radius:8px;
+      min-height:80px;
+      border:1px solid #ddd;
+      margin-bottom:15px;
+    }
+
+    .extra-buttons{
+      display:flex;
+      gap:10px;
+    }
+
+    .extra-buttons button{
+      flex:1;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Language Translator</h1>
+
+  <textarea id="inputText" placeholder="Enter text here..."></textarea>
+
+  <div class="language-select">
+    <select id="sourceLang">
+      <option value="en">English</option>
+      <option value="hi">Hindi</option>
+      <option value="fr">French</option>
+      <option value="es">Spanish</option>
+      <option value="de">German</option>
+    </select>
+
+    <select id="targetLang">
+      <option value="hi">Hindi</option>
+      <option value="en">English</option>
+      <option value="fr">French</option>
+      <option value="es">Spanish</option>
+      <option value="de">German</option>
+    </select>
+  </div>
+
+  <button onclick="translateText()">Translate</button>
+
+  <div class="output-box" id="translatedText">
+    Translated text will appear here...
+  </div>
+
+  <div class="extra-buttons">
+    <button onclick="copyText()">Copy</button>
+    <button onclick="speakText()">Speak</button>
+  </div>
+</div>
+
+<script>
+  async function translateText() {
+
+    const text = document.getElementById("inputText").value;
+    const sourceLang = document.getElementById("sourceLang").value;
+    const targetLang = document.getElementById("targetLang").value;
+
+    if(text.trim() === ""){
+      alert("Please enter text");
+      return;
+    }
+
+    const url = `https://api.mymemory.translated.net/get?q=${text}&langpair=${sourceLang}|${targetLang}`;
+
+    try{
+      const response = await fetch(url);
+      const data = await response.json();
+
+      document.getElementById("translatedText").innerText =
+        data.responseData.translatedText;
+
+    } catch(error){
+      console.log(error);
+      alert("Translation failed");
+    }
+  }
+
+  function copyText() {
+
+    const translated =
+      document.getElementById("translatedText").innerText;
+
+    navigator.clipboard.writeText(translated);
+
+    alert("Copied to clipboard!");
+  }
+
+  function speakText() {
+
+    const text =
+      document.getElementById("translatedText").innerText;
+
+    const speech = new SpeechSynthesisUtterance(text);
+
+    speech.lang =
+      document.getElementById("targetLang").value;
+
+    window.speechSynthesis.speak(speech);
+  }
+</script>
+
+</body>
+</html>
